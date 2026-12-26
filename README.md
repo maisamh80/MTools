@@ -77,14 +77,3 @@ If the flags report an ambiguous studio, enter its node ID in **studio_node_id**
 
 - **No sound on finish or cancel:** Turn on **Enable Execution Sounds**, raise **Execution Sound Volume**, and preview a tone from the menu. For cancellation, make sure **Cancel Execution Sound** is set to a tone.
 - **An overlapping node comes forward:** Check **Enable Keep Behind**, confirm the check mark in the node's context menu, and save the workflow.
-
-<details>
-<summary>Feature illustrations</summary>
-
-![Branch Execution illustration](docs/images/branch-execution.webp)
-
-![H3 Studio Pass Flags illustration](docs/images/h3-studio-pass-flags.webp)
-
-![Keep Behind illustration](docs/images/keep-behind.webp)
-
-</details>
