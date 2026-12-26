@@ -12,7 +12,11 @@ Clone this repository from your ComfyUI installation folder, then restart ComfyU
 git clone https://github.com/maisamh80/MTools.git custom_nodes/MTools
 ```
 
-MTools uses ComfyUI's V3 node API and needs no additional Python packages. Keep Behind targets ComfyUI frontend 1.61.13 and supports both the classic canvas and Nodes 2.0.
+MTools uses ComfyUI's V3 node API and needs no additional Python packages.
+
+### Compatibility
+
+**MTools supports Nodes 2.0 (the modern Vue node interface).** On ComfyUI frontend **1.61.21**, we verified that Branch Execution runs a connected target and that Keep Behind preserves stacking in Nodes 2.0. We also verified H3 Studio Pass Flags with a sample Studio state. Keep Behind supports the classic canvas as well.
 
 ## Branch Execution
 
