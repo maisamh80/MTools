@@ -1,13 +1,7 @@
-"""Minimal ComfyUI entry point. No dependencies are installed on import."""
+"""MTools: small, local ComfyUI interface tools."""
+
 WEB_DIRECTORY = "./web"
-NODE_CLASS_MAPPINGS = {}
-NODE_DISPLAY_NAME_MAPPINGS = {}
+from .branch_execution import BranchExecutionExtension
 
-try:
-    from .bridge import register
-    register()
-except Exception:
-    import logging
-    logging.getLogger("MTools").exception("M Tools bridge unavailable; ComfyUI can continue")
-
-__all__ = ["WEB_DIRECTORY", "NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS"]
+async def comfy_entrypoint():
+    return BranchExecutionExtension()

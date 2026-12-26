@@ -1,107 +1,90 @@
-# M Tools
+# MTools for ComfyUI
 
-**Your local creative workspace for ComfyUI Portable.** Keep workflows, production records, models and generated outputs organized in one place.
+I built MTools to take a few repetitive clicks out of my own ComfyUI workflows. It's a small collection of tools I reach for when I want to run one branch, route a MiniMax H3 Studio pass, or tidy up a busy canvas. I put them here in case they make your workflows a little smoother too.
 
-[راهنمای فارسی](README.fa.md) · [Download v1.0.0](https://github.com/maisamh80/MTools/releases/tag/v1.0.0) · [Report an issue](https://github.com/maisamh80/MTools/issues)
+[Installation](#installation) · [Branch Execution](#branch-execution) · [H3 Studio Pass Flags](#h3-studio-pass-flags) · [Keep Behind](#keep-behind) · [Settings](#settings)
 
-![M Tools workflow library](docs/images/workflows-en.png)
+## Installation
 
-## What you can do
+Clone this repository from your ComfyUI installation folder, then restart ComfyUI and refresh the browser.
 
-- **Workflows:** save the active tab or import JSON; add descriptions, tags and covers; inspect local requirements; open a saved graph in a new tab; edit, recover revisions and export JSON or a model package.
-- **Projects:** keep references, prompts, workflow JSON, node settings and final outputs together in an independent archive. Capture the active tab, create a record manually or import an existing project. Models and custom-node binaries are not copied into Projects.
-- **Reports:** inspect storage totals and every model directory, including nested folders and empty categories. Search files, see sizes and paths, copy paths and export CSV/JSON reports.
-- **Gallery:** browse generated images, videos and other output files; reveal files in their folder; back up selected files or all outputs; permanently delete an output after confirmation.
-- **English / فارسی:** switch language in Settings. Persian changes interface text and its reading direction only. Cards, columns and panels keep their positions; filenames, model names, prompts and user content stay unchanged.
-
-## Install — recommended full package
-
-**Target: Windows x64, ComfyUI Portable.** ComfyUI must already be installed and working.
-
-1. Download **MTools-1.0.0-Windows-x64-Full.zip** from [Releases](https://github.com/maisamh80/MTools/releases/latest).
-2. Close ComfyUI.
-3. Extract the `MTools` folder into `ComfyUI/custom_nodes`.
-4. Start ComfyUI with your usual launcher. Open **M Tools** from the sidebar below **Templates**. If the browser has cached the old UI, press **Ctrl+F5**.
-
-```text
-ComfyUI_windows_portable/
-└── ComfyUI/
-    └── custom_nodes/
-        └── MTools/
-            ├── __init__.py
-            ├── web/
-            ├── mtools/
-            └── runtime/python/python.exe
+```sh
+git clone https://github.com/maisamh80/MTools.git custom_nodes/MTools
 ```
 
-Avoid a double `MTools/MTools` folder. The **Full** release includes its own Python: no `pip`, system Python installation or runtime download is required. GitHub's automatic “Source code” ZIP is **not** the Full package.
+MTools uses ComfyUI's V3 node API and needs no additional Python packages. Keep Behind targets ComfyUI frontend 1.61.13 and supports both the classic canvas and Nodes 2.0.
 
-## Install from GitHub source
+## Branch Execution
 
-From your `ComfyUI/custom_nodes` directory:
+![Branch Execution connected to a video output in ComfyUI](docs/images/MTools-Branch-Execution.png)
 
-```powershell
-git clone https://github.com/maisamh80/MTools.git MTools
-cd MTools
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Prepare-Runtime.ps1
-```
+Add **Branch Execution** from the **MTools** node category. Connect any output socket on the node you want to run to **target**, then click **Run**.
 
-Source installation needs internet once to download the pinned official Python embeddable archive. Its SHA-256 is verified before extraction. Do not run this preparation step for the Full package or when `runtime/python` already exists.
+ComfyUI runs the target and its upstream dependencies, reusing valid cached results when available. You can target a processing node or an output node, such as a preview or video save. The elapsed timer and **Cancel Execution** button appear while the branch job is active. The regular ComfyUI queue button still runs the workflow as usual.
 
-## Independent by design
+## H3 Studio Pass Flags
 
-The integration bridge runs inside ComfyUI; file operations run in M Tools' private **CPython 3.13.15 x64** process. No packages are installed into ComfyUI's Python, and no core files, launchers, PATH or registry settings are changed. The production frontend uses native JavaScript/CSS; it needs no npm installation, cloud account or AI service. The local API is intended for loopback use.
+![H3 Studio's latent output connected to the trigger input of H3 Studio Pass Flags](docs/images/MTools-H3-Studio-Pass-Flags.png)
 
-The default library lives in the plugin's `data` folder. Choose an independent **Projects** archive through Settings; that archive survives uninstall. Choose separate destinations for exports and backups. Capture reports missing/unavailable inputs or outputs rather than inventing them. A project record preserves creative context; it does not by itself certify authorship or establish legal ownership.
+Connect a workflow output to **trigger** to place this node after that step. The node captures the H3 Studio settings when the job is queued and returns two integer flags for downstream routing.
 
-## Update and backup
+| Output | When it returns `1` |
+| --- | --- |
+| `upscale_enabled` | Upscale is enabled in H3 Studio. |
+| `derope_enabled` | De-RoPE is enabled in H3 Studio and Upscale is off. |
 
-Close ComfyUI and back up the library before replacing code. Preserve `data/`, `.mtools-owner.json`, the existing `runtime/`, and independent Projects archives. **Do not uninstall as an upgrade step.** Runtime files and personal data are excluded from this repository.
+Each flag returns `0` otherwise. If the workflow contains multiple H3 Studio nodes, open **Show advanced inputs** and set **studio_node_id** to the studio you want to read.
 
-## Uninstall
+## Keep Behind
 
-Review **Settings → Uninstall M Tools**. Restore or purge any legacy recovery-bin entries, save your open workflows and close ComfyUI. Then run from the installed `MTools` folder:
+![The MTools Keep Behind option in the context menu of an overlapping node](docs/images/MTools-Keep-Behind.png)
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Uninstall.ps1
-```
+Right-click a node and choose **MTools: Keep Behind** to keep it behind unmarked nodes when they overlap. Select the same menu item again to turn it off for that node. Save the workflow to retain the mark. The setting affects visual stacking only.
 
-The helper validates ownership and removes the plugin, private Python and owned library storage after confirmation. Models, original outputs, external backups and independent Projects archives are retained. This is destructive to the owned library; export anything you want to keep first.
+## Settings
 
-## Compatibility and current limits
+![The MTools settings panel with execution sounds, volume, and the Keep Behind toggle](docs/images/MTools-Settings.png)
 
-Tested with ComfyUI **0.34.0**, frontend **1.51.10**, on Windows Portable. Desktop, Linux and macOS are not supported by this release. Other frontend versions need testing.
+Open **Settings → MTools** to configure branch notifications and canvas stacking.
 
-- Dependency detection uses explicit loader adapters; unknown/custom loaders can remain unresolved. A model being present does not guarantee that a workflow executes.
-- Model exports report custom-node requirements; they do not install custom nodes or their Python dependencies.
-- Reports show logical file sizes, not exact filesystem allocation. Huge collections currently use in-memory lists.
-- The gallery uses ComfyUI's effective output directory. Video playback depends on the browser's codec support.
-- Full uninstall has validation/dry-run coverage; destructive uninstall across all real installations is not claimed as tested.
+| Option | What it controls |
+| --- | --- |
+| **Enable Execution Sounds** | Turns Branch Execution notifications on or off. Sounds are off by default. |
+| **Finish Execution Sound** | Plays when the branch finishes successfully. The default is **Bright Chime**. |
+| **Cancel Execution Sound** | Plays when the branch is cancelled. The default is **Soft Landing**. Select **Off** to silence cancellation only. |
+| **Execution Sound Volume** | Sets playback and preview volume from 0% to 100%. The default is 80%. |
+| **Enable Keep Behind** | Turns visual stacking enforcement on or off across the canvas. It is enabled by default. |
 
-## Development
+Choose **Bright Chime**, **Crystal Tap**, or **Soft Landing** to hear a preview. Failed branch runs do not play an execution tone.
 
-Python 3.13 and Node.js are needed for development tests only:
+## Help
 
-```powershell
-python -m unittest discover -s tests -v
-npm run check
-npm install --ignore-scripts
-npx playwright install chromium
-npm run test:ui
-python scripts/build_preview.py
-node tests/bilingual.test.cjs
-```
+### Run only the branch you need
 
-Open `preview/MTools-Preview.html` for an offline demo with sample data. Build a full release using the official runtime ZIP matching `scripts/runtime-manifest.json`:
+To regenerate a preview or save only the final video, connect an output from that preview or save node to **target**. Click **Run** on **Branch Execution**. You can add a separate Branch Execution node for each task you run frequently.
 
-```powershell
-python scripts/package_full.py path/to/python-3.13.15-embed-amd64.zip MTools-1.0.0-Windows-x64-Full.zip
-```
+- **Run cannot find the target:** Check that the cable connects an output socket to **target** and that both nodes are enabled. The target needs an output socket even when it is a save or preview node.
+- **The target is inside a reused subgraph:** Put Branch Execution in the parent graph and connect the output of the specific subgraph instance you want to run.
+- **The branch finishes immediately:** ComfyUI may have reused valid cached results. Change an input if you need to run the affected part again.
 
-The builder verifies the runtime, includes the Python license and excludes personal data. A `.sha256` file accompanies the release.
+### Use the Studio flags in a workflow
 
-## Credits
+Connect an H3 Studio output, such as **latent**, to **trigger**. Connect **upscale_enabled** and **derope_enabled** to nodes that accept integer flags. For example, an integer switch can use `upscale_enabled` to select the upscale path when the value is `1`. Set the Studio mode before clicking Run. Changing it while a job is queued applies to a subsequent run.
 
-**Design by Maisam Hosaini | [storyeco.xyz](https://storyeco.xyz)**
+If the flags report an ambiguous studio, enter its node ID in **studio_node_id**. If the Studio state is missing after an update, save the workflow and refresh the browser.
 
-Bundled Python retains its own license at `runtime/python/LICENSE.txt`. No open-source license has yet been assigned to M Tools itself; public source availability is not a grant of an unrestricted reuse license.
+### Check sound and canvas settings
+
+- **No sound on finish or cancel:** Turn on **Enable Execution Sounds**, raise **Execution Sound Volume**, and preview a tone from the menu. For cancellation, make sure **Cancel Execution Sound** is set to a tone.
+- **An overlapping node comes forward:** Check **Enable Keep Behind**, confirm the check mark in the node's context menu, and save the workflow.
+
+<details>
+<summary>Feature illustrations</summary>
+
+![Branch Execution illustration](docs/images/branch-execution.webp)
+
+![H3 Studio Pass Flags illustration](docs/images/h3-studio-pass-flags.webp)
+
+![Keep Behind illustration](docs/images/keep-behind.webp)
+
+</details>
